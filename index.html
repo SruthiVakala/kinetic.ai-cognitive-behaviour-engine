@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Kinetic AI ⚡ — Clarity. Action. Momentum.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+/* ── Reset & Tokens ────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --cream:     #F7F4EF;
+  --cream-2:   #EDE8E0;
+  --cream-3:   #DDD6CA;
+  --white:     #FFFFFF;
+  --ink:       #1A1714;
+  --ink-2:     #3D3630;
+  --ink-3:     #7A6E65;
+  --accent:    #C8520A;
+  --accent-2:  #E8721A;
+  --gold:      #C9922A;
+  --green:     #1A7A4A;
+  --green-bg:  #EBF7F0;
+  --red:       #C41E3A;
+  --red-bg:    #FCEEF1;
+  --blue:      #1A4B7A;
+  --blue-bg:   #EBF2FA;
+  --shadow-sm: 0 1px 4px rgba(26,23,20,.06), 0 4px 16px rgba(26,23,20,.06);
+  --shadow-md: 0 2px 8px rgba(26,23,20,.07), 0 12px 32px rgba(26,23,20,.10);
+  --shadow-lg: 0 8px 32px rgba(26,23,20,.12), 0 24px 64px rgba(26,23,20,.12);
+  --radius:    18px;
+  --radius-sm: 10px;
+  --glass: rgba(255,255,255,0.72);
+  --glass-border: rgba(255,255,255,0.9);
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--cream);
+  color: var(--ink);
+  min-height: 100vh;
+  overflow-x: hidden;
+  position: relative;
+}
+
+/* ── Background texture ─────────────────────────────────────── */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background:
+    radial-gradient(ellipse 80% 60% at 15% 10%, rgba(200,82,10,.07) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 50% at 85% 85%, rgba(201,146,42,.06) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 40% at 50% 50%, rgba(26,75,122,.04) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Noise grain */
+body::after {
+  content: '';
+  position: fixed; inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 0;
+  opacity: .5;
+}
+
+/* ── Wrapper ────────────────────────────────────────────────── */
+.app { position: relative; z-index: 1; max-width: 900px; margin: 0 auto; padding: 0 20px 80px; }
+
+/* ── Navbar ─────────────────────────────────────────────────── */
+nav {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 28px 0 24px;
+  border-bottom: 1.5px solid var(--cream-3);
+}
+
+.nav-brand { display: flex; flex-direction: column; gap: 2px; }
+
+.nav-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 26px; font-weight: 800;
+  letter-spacing: -0.5px;
+  color: var(--ink);
+}
+.nav-title span { color: var(--accent); }
+
+.nav-sub {
+  font-size: 11px; font-weight: 500; letter-spacing: 2.5px;
+  text-transform: uppercase; color: var(--ink-3);
+}
+
+.nav-pills { display: flex; gap: 8px; align-items: center; }
+
+.streak-badge {
+  display: flex; align-items: center; gap: 6px;
+  background: linear-gradient(135deg, var(--gold), #E8A82A);
+  color: white; border-radius: 50px;
+  padding: 6px 14px; font-size: 12px; font-weight: 600;
+  box-shadow: 0 2px 12px rgba(201,146,42,.35);
+  transition: transform .2s;
+}
+.streak-badge:hover { transform: scale(1.04); }
+
+.status-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 0 3px rgba(26,122,74,.2);
+  animation: pulse-dot 2s infinite;
+}
+@keyframes pulse-dot {
+  0%,100% { box-shadow: 0 0 0 3px rgba(26,122,74,.2); }
+  50%      { box-shadow: 0 0 0 6px rgba(26,122,74,.08); }
+}
+
+/* ── Hero ───────────────────────────────────────────────────── */
+.hero {
+  text-align: center;
+  padding: 52px 0 44px;
+}
+
+.hero-tag {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: var(--cream-2); border: 1.5px solid var(--cream-3);
+  border-radius: 50px; padding: 5px 14px;
+  font-size: 11px; font-weight: 600; letter-spacing: 1.5px;
+  text-transform: uppercase; color: var(--accent);
+  margin-bottom: 20px;
+}
+
+.hero h1 {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(32px, 6vw, 52px);
+  font-weight: 800; line-height: 1.08;
+  letter-spacing: -1.5px;
+  color: var(--ink);
+  margin-bottom: 16px;
+}
+.hero h1 em { font-style: normal; color: var(--accent); }
+
+.hero p {
+  font-size: 16px; line-height: 1.6;
+  color: var(--ink-3); max-width: 480px; margin: 0 auto;
+}
+
+/* ── Card Shell ─────────────────────────────────────────────── */
+.card {
+  background: var(--glass);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  border: 1.5px solid var(--glass-border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-md);
+  padding: 28px;
+}
+
+/* ── Input Section ──────────────────────────────────────────── */
+.input-section { margin-bottom: 28px; }
+
+.input-label {
+  font-size: 11px; font-weight: 600; letter-spacing: 2px;
+  text-transform: uppercase; color: var(--ink-3);
+  margin-bottom: 14px; display: block;
+}
+
+.input-wrap { position: relative; }
+
+textarea {
+  width: 100%;
+  min-height: 140px;
+  background: var(--white);
+  border: 2px solid var(--cream-3);
+  border-radius: var(--radius-sm);
+  padding: 18px 20px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 15px; line-height: 1.65;
+  color: var(--ink);
+  resize: vertical;
+  transition: border-color .25s, box-shadow .25s;
+  outline: none;
+}
+textarea::placeholder { color: var(--ink-3); }
+textarea:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px rgba(200,82,10,.10);
+}
+
+.char-count {
+  position: absolute; bottom: 12px; right: 14px;
+  font-size: 11px; color: var(--ink-3);
+}
+
+.input-footer {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-top: 14px; gap: 12px;
+}
+
+.hint { font-size: 12px; color: var(--ink-3); }
+
+.btn-clarity {
+  display: flex; align-items: center; gap: 10px;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  color: white;
+  border: none; border-radius: 50px;
+  padding: 14px 28px;
+  font-family: 'Syne', sans-serif;
+  font-size: 14px; font-weight: 700; letter-spacing: .3px;
+  cursor: pointer;
+  box-shadow: 0 4px 20px rgba(200,82,10,.40);
+  transition: transform .2s, box-shadow .2s, opacity .2s;
+  white-space: nowrap;
+}
+.btn-clarity:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 28px rgba(200,82,10,.50);
+}
+.btn-clarity:active:not(:disabled) { transform: translateY(0); }
+.btn-clarity:disabled { opacity: .55; cursor: not-allowed; }
+
+/* Spinner */
+.spinner {
+  width: 16px; height: 16px;
+  border: 2.5px solid rgba(255,255,255,.35);
+  border-top-color: white;
+  border-radius: 50%;
+  animation: spin .7s linear infinite;
+  display: none;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.btn-clarity.loading .spinner { display: block; }
+.btn-clarity.loading .btn-icon { display: none; }
+
+/* ── Alert Banner ───────────────────────────────────────────── */
+.alert-banner {
+  display: flex; align-items: center; gap: 14px;
+  padding: 16px 22px; border-radius: var(--radius-sm);
+  font-size: 14px; font-weight: 600;
+  animation: fadeSlide .4s ease;
+}
+.alert-banner.overthink {
+  background: var(--red-bg);
+  border: 1.5px solid rgba(196,30,58,.2);
+  color: var(--red);
+}
+.alert-banner.clear {
+  background: var(--green-bg);
+  border: 1.5px solid rgba(26,122,74,.2);
+  color: var(--green);
+}
+.alert-icon { font-size: 20px; }
+.alert-text p:first-child { font-weight: 700; font-size: 15px; }
+.alert-text p:last-child { font-size: 12px; font-weight: 400; opacity: .8; margin-top: 2px; }
+
+/* ── Clarity Card ───────────────────────────────────────────── */
+.clarity-grid {
+  display: grid; grid-template-columns: 1fr; gap: 14px;
+}
+
+.clarity-row {
+  display: grid; grid-template-columns: 80px 1fr; gap: 16px;
+  align-items: start;
+  padding: 16px; border-radius: var(--radius-sm);
+  animation: fadeSlide .4s ease both;
+}
+.clarity-row:nth-child(2) { animation-delay: .07s; }
+.clarity-row:nth-child(3) { animation-delay: .14s; }
+
+.clarity-row.truth  { background: rgba(200,82,10,.07);  border: 1.5px solid rgba(200,82,10,.15); }
+.clarity-row.why    { background: rgba(26,75,122,.06);   border: 1.5px solid rgba(26,75,122,.15); }
+.clarity-row.action { background: rgba(26,122,74,.07);   border: 1.5px solid rgba(26,122,74,.18); }
+
+.clarity-label {
+  font-family: 'Syne', sans-serif;
+  font-size: 10px; font-weight: 700; letter-spacing: 2.5px;
+  text-transform: uppercase; padding-top: 2px;
+}
+.clarity-row.truth  .clarity-label { color: var(--accent); }
+.clarity-row.why    .clarity-label { color: var(--blue); }
+.clarity-row.action .clarity-label { color: var(--green); }
+
+.clarity-text {
+  font-size: 14px; line-height: 1.6;
+  color: var(--ink-2); font-weight: 400;
+}
+
+/* ── Reality vs Perception ──────────────────────────────────── */
+.rvp-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 14px;
+}
+
+@media (max-width: 600px) {
+  .rvp-grid { grid-template-columns: 1fr; }
+  nav { flex-direction: column; gap: 14px; align-items: flex-start; }
+  .analytics-grid { grid-template-columns: 1fr 1fr; }
+}
+
+.rvp-item {
+  background: var(--white);
+  border: 1.5px solid var(--cream-3);
+  border-radius: var(--radius-sm);
+  padding: 16px 18px;
+  animation: fadeSlide .4s ease both;
+}
+.rvp-item:nth-child(2) { animation-delay: .05s; }
+.rvp-item:nth-child(3) { animation-delay: .10s; }
+.rvp-item:nth-child(4) { animation-delay: .15s; }
+
+.rvp-item.fix {
+  grid-column: span 2;
+  background: linear-gradient(135deg, rgba(200,82,10,.06), rgba(232,114,26,.04));
+  border-color: rgba(200,82,10,.2);
+}
+@media (max-width: 600px) { .rvp-item.fix { grid-column: span 1; } }
+
+.rvp-tag {
+  font-size: 10px; font-weight: 700; letter-spacing: 2px;
+  text-transform: uppercase; color: var(--ink-3);
+  margin-bottom: 8px;
+}
+.rvp-content { font-size: 13px; line-height: 1.6; color: var(--ink-2); }
+
+/* ── Analytics Grid ─────────────────────────────────────────── */
+.analytics-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+}
+
+@media (max-width: 720px) { .analytics-grid { grid-template-columns: 1fr 1fr; } }
+
+.metric-card {
+  background: var(--white);
+  border: 1.5px solid var(--cream-3);
+  border-radius: var(--radius-sm);
+  padding: 18px 16px;
+  text-align: center;
+  animation: fadeSlide .4s ease both;
+}
+.metric-card:nth-child(2) { animation-delay: .06s; }
+.metric-card:nth-child(3) { animation-delay: .12s; }
+.metric-card:nth-child(4) { animation-delay: .18s; }
+
+.metric-icon { font-size: 22px; margin-bottom: 8px; }
+.metric-value {
+  font-family: 'Syne', sans-serif;
+  font-size: 26px; font-weight: 800;
+  color: var(--ink); line-height: 1;
+}
+.metric-label {
+  font-size: 10px; font-weight: 600; letter-spacing: 1.5px;
+  text-transform: uppercase; color: var(--ink-3); margin-top: 5px;
+}
+.metric-sub { font-size: 11px; color: var(--ink-3); margin-top: 3px; }
+
+/* Focus bar */
+.focus-bar-wrap {
+  width: 100%; height: 6px;
+  background: var(--cream-2);
+  border-radius: 99px; overflow: hidden;
+  margin-top: 10px;
+}
+.focus-bar-fill {
+  height: 100%; border-radius: 99px;
+  transition: width 1.2s cubic-bezier(.16,1,.3,1);
+  background: linear-gradient(90deg, var(--green), #2EC56A);
+}
+.focus-bar-fill.low   { background: linear-gradient(90deg, var(--red), #E84C6A); }
+.focus-bar-fill.mid   { background: linear-gradient(90deg, var(--gold), #E8C82A); }
+
+/* ── Section Headers ────────────────────────────────────────── */
+.section-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 16px;
+}
+.section-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 13px; font-weight: 700; letter-spacing: 1.5px;
+  text-transform: uppercase; color: var(--ink-2);
+}
+.section-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--accent); display: inline-block;
+  margin-right: 8px;
+}
+
+/* ── Chart Section ──────────────────────────────────────────── */
+.chart-wrap {
+  background: var(--white);
+  border: 1.5px solid var(--cream-3);
+  border-radius: var(--radius-sm);
+  padding: 20px;
+  animation: fadeSlide .4s ease;
+}
+.chart-wrap canvas { max-height: 180px; }
+
+/* ── History Panel ──────────────────────────────────────────── */
+.history-list {
+  display: flex; flex-direction: column; gap: 10px;
+  max-height: 260px; overflow-y: auto;
+  scrollbar-width: thin; scrollbar-color: var(--cream-3) transparent;
+}
+
+.history-item {
+  display: flex; align-items: center; gap: 12px;
+  background: var(--white);
+  border: 1.5px solid var(--cream-3);
+  border-radius: var(--radius-sm);
+  padding: 12px 16px;
+  cursor: pointer;
+  transition: border-color .2s, background .2s;
+  animation: fadeSlide .3s ease;
+}
+.history-item:hover { border-color: var(--accent); background: rgba(200,82,10,.03); }
+
+.history-score {
+  font-family: 'Syne', sans-serif;
+  font-size: 15px; font-weight: 800;
+  color: var(--accent); min-width: 34px;
+}
+.history-text {
+  flex: 1; font-size: 12px; color: var(--ink-2);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.history-badge {
+  font-size: 10px; font-weight: 700; letter-spacing: 1px;
+  text-transform: uppercase; padding: 3px 8px;
+  border-radius: 50px;
+}
+.history-badge.ot { background: var(--red-bg); color: var(--red); }
+.history-badge.ok { background: var(--green-bg); color: var(--green); }
+.history-time { font-size: 10px; color: var(--ink-3); white-space: nowrap; }
+
+/* ── Results wrapper ────────────────────────────────────────── */
+#results { display: none; flex-direction: column; gap: 20px; }
+#results.visible { display: flex; }
+
+/* ── Animations ─────────────────────────────────────────────── */
+@keyframes fadeSlide {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.fade-in { animation: fadeSlide .5s ease; }
+
+/* ── Section spacing ────────────────────────────────────────── */
+section { margin-bottom: 0; }
+
+.result-section { animation: fadeSlide .5s ease both; }
+.result-section:nth-child(2) { animation-delay: .05s; }
+.result-section:nth-child(3) { animation-delay: .10s; }
+.result-section:nth-child(4) { animation-delay: .15s; }
+.result-section:nth-child(5) { animation-delay: .20s; }
+.result-section:nth-child(6) { animation-delay: .25s; }
+
+/* ── Empty history state ────────────────────────────────────── */
+.empty-state {
+  text-align: center; padding: 28px;
+  color: var(--ink-3); font-size: 13px;
+}
+.empty-state .empty-icon { font-size: 28px; margin-bottom: 8px; }
+
+/* ── Repeat warning strip ───────────────────────────────────── */
+.repeat-strip {
+  background: rgba(201,146,42,.12);
+  border: 1.5px solid rgba(201,146,42,.3);
+  border-radius: var(--radius-sm);
+  padding: 10px 16px;
+  font-size: 12px; color: var(--gold);
+  font-weight: 600; display: flex; align-items: center; gap: 8px;
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ── Navbar ─────────────────────────────────────────────── -->
+  <nav>
+    <div class="nav-brand">
+      <div class="nav-title">Kinetic <span>AI</span> ⚡</div>
+      <div class="nav-sub">Clarity · Action · Momentum</div>
+    </div>
+    <div class="nav-pills">
+      <div class="streak-badge">🔥 <span id="streakCount">0</span> Sessions</div>
+      <div class="status-dot" title="Engine Active"></div>
+    </div>
+  </nav>
+
+  <!-- ── Hero ───────────────────────────────────────────────── -->
+  <div class="hero">
+    <div class="hero-tag">⚡ Cognitive Behavior Engine</div>
+    <h1>Stop Thinking.<br><em>Start Moving.</em></h1>
+    <p>Dump your thoughts. Kinetic AI cuts through the noise and returns one clear decision, one immediate action, zero ambiguity.</p>
+  </div>
+
+  <!-- ── Input ──────────────────────────────────────────────── -->
+  <div class="card input-section">
+    <label class="input-label" for="thoughtInput">What's on your mind?</label>
+    <div class="input-wrap">
+      <textarea
+        id="thoughtInput"
+        placeholder="Describe your situation, decision, or mental block. Be honest — the more context you give, the sharper the clarity you'll receive..."
+        maxlength="1200"
+      ></textarea>
+      <span class="char-count"><span id="charCount">0</span> / 1200</span>
+    </div>
+    <div class="input-footer">
+      <p class="hint">💡 Works best for decisions, blockers, overthinking loops</p>
+      <button class="btn-clarity" id="clarityBtn" onclick="getClarity()">
+        <span class="btn-icon">⚡</span>
+        <div class="spinner"></div>
+        Get Clarity
+      </button>
+    </div>
+  </div>
+
+  <!-- ── Results ────────────────────────────────────────────── -->
+  <div id="results">
+
+    <!-- Repeat warning -->
+    <div id="repeatStrip" class="repeat-strip" style="display:none">
+      🔄 You've submitted a similar thought before. Kinetic AI detects a pattern — it may be time to act, not re-analyze.
+    </div>
+
+    <!-- Alert Banner -->
+    <div class="result-section">
+      <div id="alertBanner" class="alert-banner"></div>
+    </div>
+
+    <!-- Clarity Card -->
+    <div class="result-section card">
+      <div class="section-header">
+        <div class="section-title"><span class="section-dot"></span>Your Clarity Breakdown</div>
+      </div>
+      <div class="clarity-grid" id="clarityGrid"></div>
+    </div>
+
+    <!-- Reality vs Perception -->
+    <div class="result-section card">
+      <div class="section-header">
+        <div class="section-title"><span class="section-dot"></span>Reality vs Perception</div>
+      </div>
+      <div class="rvp-grid" id="rvpGrid"></div>
+    </div>
+
+    <!-- Analytics -->
+    <div class="result-section card">
+      <div class="section-header">
+        <div class="section-title"><span class="section-dot"></span>Session Analytics</div>
+      </div>
+      <div class="analytics-grid" id="analyticsGrid"></div>
+    </div>
+
+    <!-- Productivity Chart -->
+    <div class="result-section card">
+      <div class="section-header">
+        <div class="section-title"><span class="section-dot"></span>Productivity Breakdown</div>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="prodChart"></canvas>
+      </div>
+    </div>
+
+  </div><!-- /results -->
+
+  <!-- ── History Panel ──────────────────────────────────────── -->
+  <div class="card" style="margin-top:20px">
+    <div class="section-header">
+      <div class="section-title"><span class="section-dot"></span>Session History</div>
+      <span style="font-size:11px;color:var(--ink-3);">Click to reload</span>
+    </div>
+    <div class="history-list" id="historyList">
+      <div class="empty-state">
+        <div class="empty-icon">🧠</div>
+        No sessions yet. Submit your first thought above.
+      </div>
+    </div>
+  </div>
+
+</div><!-- /app -->
+
+<script>
+// ── State ────────────────────────────────────────────────────
+let history = [];
+let prodChartInst = null;
+let streak = 0;
+
+// ── Char counter ─────────────────────────────────────────────
+document.getElementById('thoughtInput').addEventListener('input', function() {
+  document.getElementById('charCount').textContent = this.value.length;
+});
+
+// ── Main API call ────────────────────────────────────────────
+async function getClarity() {
+  const text = document.getElementById('thoughtInput').value.trim();
+  if (!text || text.length < 10) {
+    shake(document.getElementById('thoughtInput'));
+    return;
+  }
+
+  const btn = document.getElementById('clarityBtn');
+  setLoading(btn, true);
+
+  try {
+    const res = await fetch('http://localhost:5000/api/clarity', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text })
+    });
+
+    if (!res.ok) throw new Error(`Server error: ${res.status}`);
+    const data = await res.json();
+
+    streak++;
+    document.getElementById('streakCount').textContent = streak;
+
+    renderResults(data, text);
+    addToHistory(text, data);
+
+  } catch (err) {
+    showError(err.message || 'Could not reach Kinetic AI backend. Make sure the server is running on port 5000.');
+  } finally {
+    setLoading(btn, false);
+  }
+}
+
+// ── Render ───────────────────────────────────────────────────
+function renderResults(d, text) {
+  const results = document.getElementById('results');
+  results.classList.add('visible');
+
+  // Scroll to results
+  setTimeout(() => results.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+
+  // Repeat strip
+  const rStrip = document.getElementById('repeatStrip');
+  rStrip.style.display = d.repeat ? 'flex' : 'none';
+
+  // Alert
+  renderAlert(d.isOverthinking);
+
+  // Clarity
+  renderClarity(d.clarity);
+
+  // RvP
+  renderRvP(d.productivity);
+
+  // Analytics
+  renderAnalytics(d);
+
+  // Chart
+  renderChart(d.raw.productiveMinutes, d.raw.wastedMinutes);
+}
+
+function renderAlert(isOverthinking) {
+  const el = document.getElementById('alertBanner');
+  if (isOverthinking) {
+    el.className = 'alert-banner overthink';
+    el.innerHTML = `
+      <div class="alert-icon">⚠️</div>
+      <div class="alert-text">
+        <p>Overthinking Detected</p>
+        <p>Your mind is looping. Trust the output. Take the action now.</p>
+      </div>`;
+  } else {
+    el.className = 'alert-banner clear';
+    el.innerHTML = `
+      <div class="alert-icon">✅</div>
+      <div class="alert-text">
+        <p>Clear Thinking Pattern</p>
+        <p>Good signal quality. You're closer to a decision than you think.</p>
+      </div>`;
+  }
+}
+
+function renderClarity(clarityText) {
+  const grid = document.getElementById('clarityGrid');
+  // Parse TRUTH / WHY / ACTION
+  const parts = { truth: '', why: '', action: '' };
+  const lines = clarityText.split('\n');
+  for (const line of lines) {
+    if (line.startsWith('TRUTH:'))  parts.truth  = line.replace('TRUTH:', '').trim();
+    if (line.startsWith('WHY:'))    parts.why    = line.replace('WHY:', '').trim();
+    if (line.startsWith('ACTION:')) parts.action = line.replace('ACTION:', '').trim();
+  }
+
+  grid.innerHTML = `
+    <div class="clarity-row truth">
+      <div class="clarity-label">Truth</div>
+      <div class="clarity-text">${parts.truth}</div>
+    </div>
+    <div class="clarity-row why">
+      <div class="clarity-label">Why</div>
+      <div class="clarity-text">${parts.why}</div>
+    </div>
+    <div class="clarity-row action">
+      <div class="clarity-label">Action</div>
+      <div class="clarity-text">${parts.action}</div>
+    </div>`;
+}
+
+function renderRvP(p) {
+  document.getElementById('rvpGrid').innerHTML = `
+    <div class="rvp-item">
+      <div class="rvp-tag">🔍 Reality</div>
+      <div class="rvp-content">${p.reality}</div>
+    </div>
+    <div class="rvp-item">
+      <div class="rvp-tag">🌫️ Perception</div>
+      <div class="rvp-content">${p.perception}</div>
+    </div>
+    <div class="rvp-item">
+      <div class="rvp-tag">⚡ Gap</div>
+      <div class="rvp-content">${p.gap}</div>
+    </div>
+    <div class="rvp-item fix">
+      <div class="rvp-tag">🔧 Fix</div>
+      <div class="rvp-content">${p.fix}</div>
+    </div>`;
+}
+
+function renderAnalytics(d) {
+  const score = d.focusScore;
+  const barClass = score >= 70 ? '' : score >= 45 ? 'mid' : 'low';
+
+  document.getElementById('analyticsGrid').innerHTML = `
+    <div class="metric-card">
+      <div class="metric-icon">🎯</div>
+      <div class="metric-value">${score}%</div>
+      <div class="metric-label">Focus Score</div>
+      <div class="focus-bar-wrap">
+        <div class="focus-bar-fill ${barClass}" id="focusBarFill" style="width:0%"></div>
+      </div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-icon">⚡</div>
+      <div class="metric-value">${d.raw.productiveMinutes}<span style="font-size:14px;font-weight:500">m</span></div>
+      <div class="metric-label">Productive</div>
+      <div class="metric-sub">of this session</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-icon">🕳️</div>
+      <div class="metric-value">${d.raw.wastedMinutes}<span style="font-size:14px;font-weight:500">m</span></div>
+      <div class="metric-label">Wasted</div>
+      <div class="metric-sub">to overthinking</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-icon">🔁</div>
+      <div class="metric-value">${d.repeat ? '⚠️' : '✅'}</div>
+      <div class="metric-label">Repeat</div>
+      <div class="metric-sub">${d.repeat ? 'Pattern detected' : 'Fresh thought'}</div>
+    </div>`;
+
+  // Animate focus bar
+  requestAnimationFrame(() => {
+    setTimeout(() => {
+      const bar = document.getElementById('focusBarFill');
+      if (bar) bar.style.width = score + '%';
+    }, 100);
+  });
+}
+
+function renderChart(productive, wasted) {
+  const ctx = document.getElementById('prodChart').getContext('2d');
+  if (prodChartInst) prodChartInst.destroy();
+
+  prodChartInst = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: ['Productive Minutes', 'Wasted Minutes'],
+      datasets: [{
+        data: [productive, wasted],
+        backgroundColor: ['rgba(26,122,74,.8)', 'rgba(196,30,58,.75)'],
+        borderColor:     ['#1A7A4A', '#C41E3A'],
+        borderWidth: 2,
+        borderRadius: 8,
+        borderSkipped: false,
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: ctx => ` ${ctx.raw} minutes`
+          }
+        }
+      },
+      scales: {
+        y: {
+          beginAtZero: true,
+          grid: { color: 'rgba(0,0,0,.05)' },
+          ticks: {
+            font: { family: 'DM Sans', size: 11 },
+            color: '#7A6E65',
+          }
+        },
+        x: {
+          grid: { display: false },
+          ticks: {
+            font: { family: 'Syne', size: 11, weight: '700' },
+            color: '#3D3630',
+          }
+        }
+      },
+      animation: {
+        duration: 900,
+        easing: 'easeOutQuart'
+      }
+    }
+  });
+}
+
+// ── History ──────────────────────────────────────────────────
+function addToHistory(text, data) {
+  const now = new Date();
+  const time = now.getHours().toString().padStart(2,'0') + ':' + now.getMinutes().toString().padStart(2,'0');
+
+  history.unshift({ text, data, time });
+  if (history.length > 20) history.pop();
+  renderHistory();
+}
+
+function renderHistory() {
+  const list = document.getElementById('historyList');
+  if (history.length === 0) {
+    list.innerHTML = `<div class="empty-state"><div class="empty-icon">🧠</div>No sessions yet.</div>`;
+    return;
+  }
+  list.innerHTML = history.map((item, i) => `
+    <div class="history-item" onclick="reloadHistory(${i})">
+      <div class="history-score">${item.data.focusScore}%</div>
+      <div class="history-text">${escHtml(item.text)}</div>
+      <div class="history-badge ${item.data.isOverthinking ? 'ot' : 'ok'}">
+        ${item.data.isOverthinking ? 'OT' : 'OK'}
+      </div>
+      <div class="history-time">${item.time}</div>
+    </div>`).join('');
+}
+
+function reloadHistory(i) {
+  const item = history[i];
+  document.getElementById('thoughtInput').value = item.text;
+  document.getElementById('charCount').textContent = item.text.length;
+  renderResults(item.data, item.text);
+}
+
+// ── Utilities ────────────────────────────────────────────────
+function setLoading(btn, loading) {
+  btn.disabled = loading;
+  if (loading) {
+    btn.classList.add('loading');
+    btn.querySelector('.btn-icon') && (btn.querySelector('.btn-icon').style.display = 'none');
+  } else {
+    btn.classList.remove('loading');
+    btn.querySelector('.btn-icon') && (btn.querySelector('.btn-icon').style.display = '');
+  }
+}
+
+function shake(el) {
+  el.style.animation = 'none';
+  el.getBoundingClientRect();
+  el.style.animation = 'shake .4s ease';
+  el.style.borderColor = 'var(--red)';
+  setTimeout(() => { el.style.borderColor = ''; el.style.animation = ''; }, 800);
+}
+
+function showError(msg) {
+  const results = document.getElementById('results');
+  results.classList.add('visible');
+  document.getElementById('alertBanner').className = 'alert-banner overthink';
+  document.getElementById('alertBanner').innerHTML = `
+    <div class="alert-icon">🔌</div>
+    <div class="alert-text">
+      <p>Backend Unreachable</p>
+      <p>${escHtml(msg)}</p>
+    </div>`;
+  document.getElementById('clarityGrid').innerHTML = '';
+  document.getElementById('rvpGrid').innerHTML = '';
+  document.getElementById('analyticsGrid').innerHTML = '';
+}
+
+function escHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// Shake keyframe injection
+const s = document.createElement('style');
+s.textContent = `@keyframes shake {
+  0%,100%{transform:translateX(0)} 20%{transform:translateX(-6px)} 40%{transform:translateX(6px)}
+  60%{transform:translateX(-4px)} 80%{transform:translateX(4px)} }`;
+document.head.appendChild(s);
+
+// Enter shortcut
+document.getElementById('thoughtInput').addEventListener('keydown', e => {
+  if (e.ctrlKey && e.key === 'Enter') getClarity();
+});
+</script>
+</body>
+</html>
